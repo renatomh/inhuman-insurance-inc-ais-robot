@@ -1,3 +1,41 @@
+# Inhuman Insurance Inc. AIS Robot
+
+This robot automates the processing of traffic data for Inhuman Insurance Inc.'s Artificial Intelligence System. It downloads traffic statistics, filters and processes the data, and posts it to the sales system API for insurance risk assessment.
+
+[Automation Certification Level III: Work data management - Python](https://sema4.ai/docs/automation/courses/work-data-management-python)
+
+## What This Robot Does
+
+**Data Processing Pipeline**: Implements a producer-consumer pattern for processing traffic data
+
+**Traffic Data Analysis**: Downloads and processes traffic statistics from WHO data sources with:
+- Country-based filtering
+- Rate-based filtering (traffic fatality rates < 5.0)
+- Gender aggregation (both genders combined)
+- Latest data extraction by country
+
+**API Integration**: Posts processed traffic data to the sales system API for insurance risk assessment
+
+**Work Item Management**: Uses Robocorp work items for reliable data processing and error handling
+
+## Robot Workflow
+
+### Producer Task (`producer.py`)
+1. **Download Data**: Fetches traffic statistics from WHO data source (RS_198.json)
+2. **Data Processing**: 
+   - Converts JSON data to table format
+   - Filters data by traffic fatality rate (< 5.0)
+   - Filters for combined gender data (BTSX)
+   - Sorts by year (latest first)
+   - Groups by country and extracts latest data
+3. **Work Item Creation**: Creates work items with processed traffic data payloads
+
+### Consumer Task (`consumer.py`)
+1. **Process Work Items**: Iterates through all input work items
+2. **Data Validation**: Validates country codes (3-character format)
+3. **API Integration**: Posts valid traffic data to sales system API
+4. **Error Handling**: Marks items as done or failed based on processing results
+
 # Template: Python - Minimal
 
 This template leverages the new [Python framework](https://github.com/robocorp/robocorp), the [libraries](https://github.com/robocorp/robocorp/blob/master/docs/README.md#python-libraries) from to same project as well.
@@ -20,6 +58,37 @@ The template provides you with the basic structure of a Python project: logging 
 ## Results
 
 🚀 After running the bot, check out the `log.html` under the `output` -folder.
+
+## Pushing to Robocorp Cloud
+
+### Prerequisites
+1. **RCC installed** and configured
+2. **Robocorp account** with access to Control Room
+3. **Workspace** created in Robocorp Control Room
+
+### Step 1: Configure RCC Credentials
+```bash
+rcc configure credentials YOUR_CREDENTIALS_HERE
+```
+
+Get your credentials from Control Room → User Settings → Access Credentials
+
+### Step 2: Find Your Workspace ID
+```bash
+rcc cloud workspace
+```
+
+### Step 3: Create Robot in Workspace (if needed)
+```bash
+rcc cloud new -r inhuman-insurance-ais-robot -w YOUR_WORKSPACE_ID
+```
+
+This will return the robot identity, which is used in the next step.
+
+### Step 4: Upload Your Robot
+```bash
+rcc cloud push -r YOUR_ROBOT_ID -w YOUR_WORKSPACE_ID
+```
 
 ## Dependencies
 
